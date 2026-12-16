@@ -1,0 +1,195 @@
+document.addEventListener("DOMContentLoaded", () => {
+  initCompareSlider();
+  initHotspots();
+  initModelViewer();
+  initQuiz();
+});
+
+/* 1. Before / After Slider (modeling.html) */
+function initCompareSlider() {
+  const rangeInput = document.getElementById("compareRange");
+  const overlay = document.getElementById("compareOverlay");
+
+  if (!rangeInput || !overlay) return;
+
+  const updateSlider = () => {
+    const value = Number(rangeInput.value);
+    overlay.style.width = `${value}%`;
+  };
+
+  updateSlider();
+  rangeInput.addEventListener("input", updateSlider);
+}
+
+/* 2. Rigging Hotspots (rigging.html) */
+function initHotspots() {
+  const buttons = document.querySelectorAll('[aria-label="Rigging breakdown zones"] .hotspot-btn');
+  const output = document.getElementById("hotspotOutput");
+
+  if (!buttons.length || !output) return;
+
+  const hotspotInfo = {
+    torso:
+      "Torso & Head: Align spine, neck, and head bones cleanly so tilting, turning, and expressive poses deform without pinching.",
+    limbs:
+      "Arms & IK Legs: Use Inverse Kinematics (IK) on the legs and clean weight falloff on shoulder and elbow joints so poses stay natural.",
+    accessories:
+      "Outfit & Props: Parent secondary/cloth or prop bones cleanly to the main armature so motion follows the character without detaching."
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const key = btn.dataset.key;
+      output.textContent = hotspotInfo[key] || "Select a rig zone to view details.";
+    });
+  });
+}
+
+/* 2B. Interactive 3D Model + NLA Track Switcher (rigging.html) */
+function initModelViewer() {
+  const viewer = document.getElementById("catViewer");
+  const nlaContainer = document.getElementById("nlaButtons");
+
+  if (!viewer || !nlaContainer) return;
+
+  viewer.addEventListener("load", () => {
+    const animations = viewer.availableAnimations || [];
+    nlaContainer.innerHTML = "";
+
+    if (!animations.length) {
+      nlaContainer.innerHTML =
+        '<span style="font-size: 0.9rem; color: var(--muted);">T-Pose rest state (no NLA tracks exported).</span>';
+      return;
+    }
+
+    animations.forEach((animName, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hotspot-btn" + (index === 0 ? " active" : "");
+      btn.textContent = animName;
+
+      btn.addEventListener("click", () => {
+        nlaContainer.querySelectorAll(".hotspot-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        viewer.animationName = animName;
+        viewer.play();
+      });
+
+      nlaContainer.appendChild(btn);
+    });
+
+    viewer.animationName = animations[0];
+    viewer.play();
+  });
+}
+
+/* 3. Interactive Quiz (animation.html) */
+function initQuiz() {
+  const container = document.getElementById("quizContainer");
+  const resultEl = document.getElementById("quizResult");
+
+  if (!container || !resultEl) return;
+
+  const questions = [
+    {
+      question: "1. In scene lighting, what role does an area light outside a window serve?",
+      options: [
+        "Acts as a directional key light casting soft light across the room",
+        "Deletes all shadows in the scene",
+        "Replaces mesh topology with modifiers"
+      ],
+      answer: 0,
+      explanation: "A key light placed outside the window sets the main light direction and mood."
+    },
+    {
+      question: "2. Why is Inverse Kinematics (IK) useful on character legs for a walk cycle?",
+      options: [
+        "It automatically generates textures",
+        "It helps keep feet planted firmly on the ground while moving the body",
+        "It removes the need to align joint bones"
+      ],
+      answer: 1,
+      explanation: "IK lets animators control foot position cleanly while the hip and body move."
+    },
+    {
+      question: "3. Which setting helps keep a walk cycle repeating smoothly across frames?",
+      options: [
+        "Linear extrapolation / loop behavior on animation curves",
+        "Disabling keyframes on frame 1",
+        "Lowering frame rate to 1 FPS"
+      ],
+      answer: 0,
+      explanation: "Extrapolation/looping continues motion consistently across the timeline."
+    }
+  ];
+
+  let score = 0;
+  let answeredCount = 0;
+
+  function renderQuiz() {
+    score = 0;
+    answeredCount = 0;
+    container.innerHTML = "";
+    resultEl.textContent = `Score: 0 / ${questions.length}`;
+
+    questions.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "quiz-card";
+
+      const title = document.createElement("h3");
+      title.textContent = item.question;
+      card.appendChild(title);
+
+      const feedback = document.createElement("p");
+      feedback.className = "quiz-feedback";
+
+      item.options.forEach((optText, optIndex) => {
+        const optionBtn = document.createElement("button");
+        optionBtn.type = "button";
+        optionBtn.className = "quiz-option";
+        optionBtn.textContent = optText;
+
+        optionBtn.addEventListener("click", () => {
+          const allOptions = card.querySelectorAll(".quiz-option");
+          allOptions.forEach((b) => {
+            b.disabled = true;
+          });
+
+          answeredCount += 1;
+
+          if (optIndex === item.answer) {
+            score += 1;
+            optionBtn.classList.add("correct");
+            feedback.textContent = `Correct — ${item.explanation}`;
+          } else {
+            optionBtn.classList.add("wrong");
+            allOptions[item.answer].classList.add("correct");
+            feedback.textContent = `Not quite — ${item.explanation}`;
+          }
+
+          resultEl.textContent =
+            answeredCount === questions.length
+              ? `Final Score: ${score} / ${questions.length}`
+              : `Progress: ${answeredCount}/${questions.length} answered | Current Score: ${score}`;
+        });
+
+        card.appendChild(optionBtn);
+      });
+
+      card.appendChild(feedback);
+      container.appendChild(card);
+    });
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn-reset";
+    resetBtn.textContent = "Reset Quiz";
+    resetBtn.addEventListener("click", renderQuiz);
+    container.appendChild(resetBtn);
+  }
+
+  renderQuiz();
+}

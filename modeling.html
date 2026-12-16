@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modeling &amp; Lighting — 3D Forge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">3D<span>FORGE</span></a>
+      <nav aria-label="Primary Navigation" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="modeling.html" aria-current="page">Modeling &amp; Lighting</a>
+        <a href="rigging.html">Rigging &amp; Shading</a>
+        <a href="animation.html">Animation &amp; Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <p class="eyebrow">Module 1</p>
+      <h1>3D Modeling &amp; Scene Lighting</h1>
+      <p>
+        Build clean isometric geometry first, then shape the mood of your environment using
+        directional key lights, subtle fill lights, and Cycles rendering.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Part 1: Applying Modeling Techniques</h2>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/RPDVurWU4gU"
+            title="Applying Modeling Techniques in Blender"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p style="margin-top: 1rem;">
+          <strong>Key Takeaways:</strong> Block out primary proportions with basic primitives, use
+          <code>Extrude</code>, <code>Bevel</code>, and <code>Loop Cut</code> for clean edges, and keep
+          mesh topology organized before moving to materials and lighting.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Part 2: Golden Hour Scene Lighting</h2>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/tuNTDKN1ECc"
+            title="Blender Scene Lighting Tutorial"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p style="margin-top: 1rem;">
+          <strong>Key Takeaways:</strong> Place a warm area key light outside the window to cast
+          soft sunlight across the bed and floor, balance shadows with a subtle interior point
+          light near the shelf, and render in Cycles with denoising enabled.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Before / After Lighting Comparison</h2>
+      <p>Drag the slider to compare the flat base model against the final lit scene.</p>
+      <div class="compare-box">
+        <img src="../assets/room-shaded.jpg" alt="Final rendered bedroom scene with warm golden-hour lighting" />
+        <div class="compare-overlay" id="compareOverlay">
+          <img src="../assets/room-unlit.jpg" alt="Unlit base isometric bedroom 3D model" />
+        </div>
+      </div>
+      <label for="compareRange" class="eyebrow">Comparison Slider</label>
+      <input
+        id="compareRange"
+        class="compare-range"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+      />
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>3D Forge — Interactive Educational Website (Blender 3D Pipeline)</p>
+    </div>
+  </footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

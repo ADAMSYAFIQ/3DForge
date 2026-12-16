@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rigging &amp; Shading — 3D Forge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">3D<span>FORGE</span></a>
+      <nav aria-label="Primary Navigation" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="modeling.html">Modeling &amp; Lighting</a>
+        <a href="rigging.html" aria-current="page">Rigging &amp; Shading</a>
+        <a href="animation.html">Animation &amp; Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <p class="eyebrow">Module 2</p>
+      <h1>Shading, Materials &amp; Character Rigging</h1>
+      <p>
+        Define surface color, roughness, and emission shaders on your character, then build a
+        functional armature with weight painting, inverse kinematics (IK), and NLA animation tracks.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Part 1: Shading, Texturing &amp; Materials</h2>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/Ue4Imeh56lE"
+            title="Shading, Texturing, and Materials in Blender"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p style="margin-top: 1rem;">
+          <strong>Key Takeaways:</strong> Assign material slots to separate body parts, eyes,
+          mouth, and charm accents, adjusting roughness and metallic values to match the
+          stylized look.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Part 2: Character Armature &amp; Rigging Setup</h2>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/t2ZTGkZmJ3o"
+            title="Character Rigging and Animating in Blender"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p style="margin-top: 1rem;">
+          <strong>Key Takeaways:</strong> Align bones to the character joints, apply Automatic
+          Weights, refine weight painting around bent limbs, and set up Inverse Kinematics (IK)
+          so feet stay planted cleanly.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Interactive Character Rigging Breakdown</h2>
+      <div class="hero">
+        <div class="card" style="padding: 0.75rem;">
+          <model-viewer
+            id="catViewer"
+            src="assets/aki-solongan.glb"
+            alt="Interactive 3D Aki Solongan character model with animation tracks"
+            camera-controls
+            auto-rotate
+            autoplay
+            shadow-intensity="1"
+            style="width: 100%; height: 420px; background: #0b1120; border-radius: 10px;">
+          </model-viewer>
+          <p style="font-size: 0.85rem; margin-top: 0.5rem; text-align: center;">
+            Drag to rotate &bull; Scroll to zoom &bull; Switch NLA tracks on the right
+          </p>
+        </div>
+
+        <div class="card">
+          <p class="eyebrow">1. Click a Rig Zone</p>
+          <div class="hotspot-btns" role="group" aria-label="Rigging breakdown zones">
+            <button type="button" class="hotspot-btn active" data-key="torso">Torso &amp; Head</button>
+            <button type="button" class="hotspot-btn" data-key="limbs">Arms &amp; IK Legs</button>
+            <button type="button" class="hotspot-btn" data-key="accessories">Outfit &amp; Props</button>
+          </div>
+          <p id="hotspotOutput" style="margin-top: 1rem;">
+            Torso &amp; Head: Align spine, neck, and head bones cleanly so tilting, turning, and expressive poses deform without pinching.
+          </p>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0;" />
+
+          <p class="eyebrow">2. Play NLA Animation Tracks</p>
+          <div id="nlaButtons" class="hotspot-btns" role="group" aria-label="NLA animation tracks">
+            <span style="font-size: 0.9rem; color: var(--muted);">Loading NLA tracks...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>3D Forge — Interactive Educational Website (Blender 3D Pipeline)</p>
+    </div>
+  </footer>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

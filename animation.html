@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animation &amp; Quiz — 3D Forge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">3D<span>FORGE</span></a>
+      <nav aria-label="Primary Navigation" class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="modeling.html">Modeling &amp; Lighting</a>
+        <a href="rigging.html">Rigging &amp; Shading</a>
+        <a href="animation.html" aria-current="page">Animation &amp; Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <p class="eyebrow">Module 3</p>
+      <h1>Keyframe Animation &amp; Final Render Export</h1>
+      <p>
+        Animate a seamless walk cycle using key poses, linear extrapolation looping, and clean
+        FFmpeg H.264 video export settings, then test your knowledge below.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Walk Cycle Animation &amp; Export Walkthrough</h2>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/t2ZTGkZmJ3o"
+            title="Walk Cycle Animation and Export in Blender"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p style="margin-top: 1rem;">
+          <strong>Key Takeaways:</strong> Keyframe contact poses (heel strikes and weight shifts),
+          apply Linear Extrapolation in the Graph Editor for a continuous loop, and render out via
+          Eevee as an MP4 (H.264 codec).
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Knowledge Check Quiz</h2>
+      <p>Test your understanding across Modeling &amp; Lighting, Rigging &amp; Shading, and Animation.</p>
+      <div id="quizContainer"></div>
+      <p id="quizResult" class="eyebrow" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>3D Forge — Interactive Educational Website (Blender 3D Pipeline)</p>
+    </div>
+  </footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
