@@ -1,9 +1,40 @@
 document.addEventListener("DOMContentLoaded", () => {
+  initScrollReveal();
   initCompareSlider();
   initHotspots();
   initModelViewer();
   initQuiz();
 });
+
+/* 0. Scroll-Reveal Animations (all pages) */
+function initScrollReveal() {
+  const targets = document.querySelectorAll(".section, .grid-3 .card");
+  if (!targets.length) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReduced || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  targets.forEach((el) => el.classList.add("reveal"));
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  targets.forEach((el) => observer.observe(el));
+}
 
 /* 1. Before / After Slider (modeling.html) */
 function initCompareSlider() {
@@ -44,6 +75,10 @@ function initHotspots() {
 
       const key = btn.dataset.key;
       output.textContent = hotspotInfo[key] || "Select a rig zone to view details.";
+
+      output.classList.remove("text-swap");
+      void output.offsetWidth;
+      output.classList.add("text-swap");
     });
   });
 }
@@ -193,3 +228,4 @@ function initQuiz() {
 
   renderQuiz();
 }
+```[cite: 15]
