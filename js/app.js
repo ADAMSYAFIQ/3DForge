@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+  initPageTransitions();
   initScrollReveal();
   initCompareSlider();
   initHotspots();
@@ -6,7 +7,58 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuiz();
 });
 
-/* 0. Scroll-Reveal Animations (all pages) */
+/* 0A. Page Load & Link Exit Transition */
+function initPageTransitions() {
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const resetExit = () => {
+    document.body.classList.remove("page-exit");
+  };
+
+  resetExit();
+  window.addEventListener("pageshow", resetExit);
+
+  if (prefersReduced) return;
+
+  document.querySelectorAll("a[href]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      const href = link.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        link.target === "_blank"
+      ) {
+        return;
+      }
+
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+
+      e.preventDefault();
+      document.body.classList.add("page-exit");
+
+      setTimeout(() => {
+        window.location.href = url.href;
+      }, 260);
+    });
+  });
+}
+
+/* 0B. Scroll-Reveal Animations (all pages) */
 function initScrollReveal() {
   const targets = Array.from(document.querySelectorAll(".section, .grid-3 .card"));
   if (!targets.length) return;
@@ -243,3 +295,4 @@ function initQuiz() {
 
   renderQuiz();
 }
+```[cite: 15]
