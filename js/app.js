@@ -156,113 +156,181 @@ function initHotspots() {
   }
 }
 
-/* 2B. Interactive 3D Model + NLA Track Switcher + Rig Inspector (rigging.html) */
+/* 2B. Interactive 3D Model + NLA Track Switcher + Real SkeletonHelper Rig View */
 function initModelViewer() {
   const viewer = document.getElementById("catViewer");
+  const rigCanvas = document.getElementById("rigCanvas");
   const nlaContainer = document.getElementById("nlaButtons");
   const toggleBonesBtn = document.getElementById("toggleBonesBtn");
   const rigDebugOutput = document.getElementById("rigDebugOutput");
 
   if (!viewer || !nlaContainer) return;
 
-  let bonesVisible = false;
-  let helperGroup = null;
+  let rigState = null;
+  let rigMode = false;
+  let activeClipName = "";
 
-  function findInternalScene(el) {
-    const symbols = Object.getOwnPropertySymbols(el);
-    for (const sym of symbols) {
-      const val = el[sym];
-      if (val && typeof val === "object" && val.isScene) return val;
+  function buildNlaButtons(names) {
+    nlaContainer.innerHTML = "";
+
+    if (!names.length) {
+      nlaContainer.innerHTML =
+        '<span style="font-size: 0.9rem; color: var(--muted);">T-Pose rest state (no NLA tracks exported).</span>';
+      return;
     }
-    return el.scene || null;
-  }
 
-  function collectRigNodes(root) {
-    const bones = [];
-    const skinnedMeshes = [];
-    root.traverse((obj) => {
-      if (obj.isBone) bones.push(obj);
-      if (obj.isSkinnedMesh) skinnedMeshes.push(obj);
+    activeClipName = activeClipName || names[0];
+
+    names.forEach((animName) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hotspot-btn" + (animName === activeClipName ? " active" : "");
+      btn.textContent = animName;
+      btn.dataset.anim = animName;
+
+      btn.addEventListener("click", () => {
+        activeClipName = animName;
+        nlaContainer.querySelectorAll(".hotspot-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.anim === animName);
+        });
+
+        viewer.animationName = animName;
+        viewer.play();
+
+        if (rigState && rigState.actions[animName]) {
+          Object.values(rigState.actions).forEach((act) => act.stop());
+          rigState.actions[animName].reset().play();
+        }
+      });
+
+      nlaContainer.appendChild(btn);
     });
-    return { bones, skinnedMeshes };
+
+    viewer.animationName = activeClipName;
+    viewer.play();
   }
 
   viewer.addEventListener("load", () => {
     const animations = viewer.availableAnimations || [];
-    nlaContainer.innerHTML = "";
-
-    if (!animations.length) {
-      nlaContainer.innerHTML =
-        '<span style="font-size: 0.9rem; color: var(--muted);">T-Pose rest state (no NLA tracks exported).</span>';
-    } else {
-      animations.forEach((animName, index) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "hotspot-btn" + (index === 0 ? " active" : "");
-        btn.textContent = animName;
-
-        btn.addEventListener("click", () => {
-          nlaContainer.querySelectorAll(".hotspot-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          viewer.animationName = animName;
-          viewer.play();
-        });
-
-        nlaContainer.appendChild(btn);
-      });
-
-      viewer.animationName = animations[0];
-      viewer.play();
-    }
-
-    if (toggleBonesBtn && rigDebugOutput) {
-      toggleBonesBtn.addEventListener("click", async () => {
-        const scene = findInternalScene(viewer);
-        if (!scene) {
-          rigDebugOutput.textContent =
-            "Scene graph is hidden in this model-viewer build; use the zone buttons to focus on rig areas.";
-          return;
-        }
-
-        const { bones, skinnedMeshes } = collectRigNodes(scene);
-        bonesVisible = !bonesVisible;
-        toggleBonesBtn.classList.toggle("active", bonesVisible);
-
-        if (!bones.length && !skinnedMeshes.length) {
-          rigDebugOutput.textContent =
-            "No Bone or SkinnedMesh nodes found in aki-solongan.glb (may be unrigged or merged).";
-          return;
-        }
-
-        if (!helperGroup && bones.length) {
-          try {
-            const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-            helperGroup = new THREE.Group();
-            bones.forEach((bone) => {
-              const marker = new THREE.Mesh(
-                new THREE.SphereGeometry(0.025, 8, 8),
-                new THREE.MeshBasicMaterial({ color: 0xf97316, depthTest: false })
-              );
-              bone.add(marker);
-              helperGroup.add(marker);
-            });
-            scene.add(helperGroup);
-          } catch (_) {
-            helperGroup = null;
-          }
-        }
-
-        if (helperGroup) {
-          helperGroup.visible = bonesVisible;
-        }
-
-        const sampleNames = bones.slice(0, 6).map((b) => b.name || "(unnamed)");
-        rigDebugOutput.textContent =
-          `Bones: ${bones.length} | Skinned meshes: ${skinnedMeshes.length}` +
-          (sampleNames.length ? ` | Sample: ${sampleNames.join(", ")}` : "");
-      });
-    }
+    buildNlaButtons(animations);
   });
+
+  async function initThreeRigView() {
+    if (!rigCanvas || rigState) return rigState;
+
+    const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),
+      import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"),
+      import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js")
+    ]);
+
+    const scene = new THREE.Scene();
+    const width = rigCanvas.clientWidth || 600;
+    const height = rigCanvas.clientHeight || 420;
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 100);
+    camera.position.set(0, 1.3, 3.2);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: rigCanvas, antialias: true, alpha: true });
+    renderer.setSize(width, height, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const controls = new OrbitControls(camera, rigCanvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.0, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    dirLight.position.set(2, 4, 3);
+    scene.add(dirLight);
+
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(viewer.getAttribute("src") || "assets/aki-solongan.glb");
+    const model = gltf.scene;
+    scene.add(model);
+
+    const bones = [];
+    model.traverse((obj) => {
+      if (obj.isBone) bones.push(obj);
+      if (obj.isMesh && obj.material) {
+        obj.material = obj.material.clone();
+        obj.material.transparent = true;
+        obj.material.opacity = 0.25;
+        obj.material.depthWrite = false;
+      }
+    });
+
+    const skeletonHelper = new THREE.SkeletonHelper(model);
+    skeletonHelper.material.linewidth = 2;
+    scene.add(skeletonHelper);
+
+    const mixer = new THREE.AnimationMixer(model);
+    const actions = {};
+    (gltf.animations || []).forEach((clip) => {
+      actions[clip.name] = mixer.clipAction(clip);
+    });
+
+    const clipNames = Object.keys(actions);
+    if (clipNames.length) {
+      const startClip = activeClipName && actions[activeClipName] ? activeClipName : clipNames[0];
+      activeClipName = startClip;
+      actions[startClip].play();
+      buildNlaButtons(clipNames);
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!rigMode) return;
+      mixer.update(clock.getDelta());
+      skeletonHelper.update();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    rigState = { scene, camera, renderer, controls, bones, actions, skeletonHelper };
+    return rigState;
+  }
+
+  if (toggleBonesBtn && rigDebugOutput) {
+    toggleBonesBtn.addEventListener("click", async () => {
+      if (!rigCanvas) {
+        rigDebugOutput.textContent = 'Add <canvas id="rigCanvas"> to rigging.html first.';
+        return;
+      }
+
+      rigMode = !rigMode;
+      toggleBonesBtn.classList.toggle("active", rigMode);
+      toggleBonesBtn.textContent = rigMode ? "Back to Model View" : "Show Rig / Bone Info";
+
+      viewer.style.display = rigMode ? "none" : "block";
+      rigCanvas.style.display = rigMode ? "block" : "none";
+
+      if (!rigMode) {
+        rigDebugOutput.textContent = "Standard model-viewer active.";
+        return;
+      }
+
+      rigDebugOutput.textContent = "Loading armature skeleton...";
+      try {
+        const state = await initThreeRigView();
+        if (!state.bones.length) {
+          rigDebugOutput.textContent =
+            "0 bones found in aki-solongan.glb — re-export from Blender with Armatures + Deform Bones enabled.";
+        } else {
+          rigDebugOutput.textContent = `Showing ${state.bones.length} bones (X-Ray skeleton overlay).`;
+        }
+      } catch (err) {
+        rigMode = false;
+        toggleBonesBtn.classList.remove("active");
+        toggleBonesBtn.textContent = "Show Rig / Bone Info";
+        viewer.style.display = "block";
+        rigCanvas.style.display = "none";
+        rigDebugOutput.textContent = "Could not load skeleton view (check console or .glb path).";
+      }
+    });
+  }
 }
 
 /* 3. Interactive Quiz (animation.html) */
