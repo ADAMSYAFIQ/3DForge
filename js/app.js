@@ -282,4 +282,4 @@ function initQuiz() {
 
   renderQuiz();
 }
-```[cite: 15]
+
