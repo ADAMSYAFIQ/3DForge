@@ -83,12 +83,8 @@
             shadow-intensity="1"
             style="width: 100%; height: 420px; background: #0b1120; border-radius: 10px;">
           </model-viewer>
-          <canvas
-            id="rigCanvas"
-            style="display: none; width: 100%; height: 420px; background: #0b1120; border-radius: 10px;">
-          </canvas>
           <p style="font-size: 0.85rem; margin-top: 0.5rem; text-align: center;">
-            Drag to rotate &bull; Scroll to zoom &bull; Toggle Rig View to inspect armature bones
+            Drag to rotate &bull; Scroll to zoom &bull; Switch NLA tracks on the right
           </p>
         </div>
 
@@ -98,17 +94,10 @@
             <button type="button" class="hotspot-btn active" data-key="torso">Torso &amp; Head</button>
             <button type="button" class="hotspot-btn" data-key="limbs">Arms &amp; IK Legs</button>
             <button type="button" class="hotspot-btn" data-key="accessories">Outfit &amp; Props</button>
+            <button type="button" class="hotspot-btn" id="resetCameraBtn">Reset View</button>
           </div>
           <p id="hotspotOutput" style="margin-top: 1rem;">
             Torso &amp; Head: Align spine, neck, and head bones cleanly so tilting, turning, and expressive poses deform without pinching.
-          </p>
-
-          <div class="hotspot-btns" style="margin-top: 0.75rem;">
-            <button type="button" class="hotspot-btn" id="toggleBonesBtn">Show Rig / Bone Info</button>
-            <button type="button" class="hotspot-btn" id="resetCameraBtn">Reset View</button>
-          </div>
-          <p id="rigDebugOutput" style="margin-top: 0.6rem; font-size: 0.85rem; color: var(--muted);">
-            Model inspector ready after load.
           </p>
 
           <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0;" />
@@ -127,7 +116,6 @@
       <p>3D Forge — Interactive Educational Website (Blender 3D Pipeline)</p>
     </div>
   </footer>
-  
 
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <script src="js/app.js"></script>
