@@ -11,7 +11,9 @@
   --error: #ef4444;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -22,6 +24,35 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+body.page-ready {
+  opacity: 1;
+}
+
+body.page-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle top progress bar on page switch */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  z-index: 100;
+  transition: width 0.28s ease;
+  pointer-events: none;
+}
+
+body.page-leaving::before {
+  width: 100%;
 }
 
 img {
@@ -141,6 +172,7 @@ p strong {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.5rem;
   align-items: start;
+  animation: forgeFadeIn 0.55s ease-out both;
 }
 
 .grid-3 {
@@ -245,6 +277,7 @@ p strong {
   border-radius: 14px;
   padding: 1.25rem;
   margin-bottom: 1rem;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .quiz-option {
@@ -304,6 +337,7 @@ p strong {
   text-align: center;
   font-size: 0.9rem;
 }
+
 /* === Subtle Animations & Scroll Reveal === */
 @keyframes forgeFadeIn {
   from {
@@ -316,7 +350,6 @@ p strong {
   }
 }
 
-/* Scroll-triggered reveal state (toggled by js/app.js) */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
@@ -328,14 +361,14 @@ p strong {
   transform: translateY(0);
 }
 
-/* Hero entrance on page load */
-.hero {
-  animation: forgeFadeIn 0.55s ease-out both;
+/* Keep quiz cards visible even before scroll observer fires */
+#quizContainer,
+#quizContainer .quiz-card {
+  opacity: 1;
+  transform: none;
 }
 
-/* Card hover lift */
-.grid-3 .card,
-.quiz-card {
+.grid-3 .card {
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -345,7 +378,6 @@ p strong {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
-/* Primary button polish (used on index.html) */
 .btn {
   display: inline-block;
   margin-top: 1rem;
@@ -362,62 +394,22 @@ p strong {
   transform: translateY(-2px);
 }
 
-/* Quick pulse when hotspot text updates */
 .text-swap {
   animation: forgeFadeIn 0.25s ease-out;
 }
 
-/* Respect user accessibility settings */
 @media (prefers-reduced-motion: reduce) {
+  body,
+  body::before,
   .reveal,
   .hero,
   .text-swap,
   .grid-3 .card,
   .quiz-card,
   .btn {
-    opacity: 1;
-    transform: none;
-    animation: none;
-    transition: none;
-  }
-}
-/* === Page Load & Page Switch Transitions === */
-body {
-  opacity: 0;
-  transition: opacity 0.28s ease;
-}
-
-body.page-ready {
-  opacity: 1;
-}
-
-body.page-leaving {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Subtle top progress bar on page switch */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0;
-  background: var(--accent);
-  z-index: 100;
-  transition: width 0.28s ease;
-}
-
-body.page-leaving::before {
-  width: 100%;
-}
-
-/* Keep accessible for reduced-motion users */
-@media (prefers-reduced-motion: reduce) {
-  body,
-  body::before {
     opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
     transition: none !important;
   }
 }
