@@ -381,3 +381,43 @@ p strong {
     transition: none;
   }
 }
+/* === Page Load & Page Switch Transitions === */
+body {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+body.page-ready {
+  opacity: 1;
+}
+
+body.page-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subtle top progress bar on page switch */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  z-index: 100;
+  transition: width 0.28s ease;
+}
+
+body.page-leaving::before {
+  width: 100%;
+}
+
+/* Keep accessible for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body::before {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}
