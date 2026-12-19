@@ -17,7 +17,9 @@ function initPageTransitions() {
     document.body.classList.add("page-ready");
   };
 
-  requestAnimationFrame(showPage);
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(showPage, 10);
+  }
   window.addEventListener("pageshow", showPage);
 
   if (prefersReduced) return;
@@ -55,14 +57,14 @@ function initPageTransitions() {
 
       setTimeout(() => {
         window.location.href = url.href;
-      }, 260);
+      }, 220);
     });
   });
 }
 
 /* 0B. Scroll-Reveal Animations (all pages) */
 function initScrollReveal() {
-  const targets = document.querySelectorAll(".section, .grid-3 .card");
+  const targets = Array.from(document.querySelectorAll(".section, .grid-3 .card"));
   if (!targets.length) return;
 
   const prefersReduced =
@@ -73,7 +75,22 @@ function initScrollReveal() {
     return;
   }
 
-  targets.forEach((el) => el.classList.add("reveal"));
+  const revealIfNear = (el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      el.classList.add("is-visible");
+      return true;
+    }
+    return false;
+  };
+
+  const remaining = [];
+  targets.forEach((el) => {
+    el.classList.add("reveal");
+    if (!revealIfNear(el)) remaining.push(el);
+  });
+
+  if (!remaining.length) return;
 
   const observer = new IntersectionObserver(
     (entries, obs) => {
@@ -84,10 +101,10 @@ function initScrollReveal() {
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.02, rootMargin: "0px 0px 40px 0px" }
   );
 
-  targets.forEach((el) => observer.observe(el));
+  remaining.forEach((el) => observer.observe(el));
 }
 
 /* 1. Before / After Slider (modeling.html) */
@@ -282,4 +299,3 @@ function initQuiz() {
 
   renderQuiz();
 }
-
