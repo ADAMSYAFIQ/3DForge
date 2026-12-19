@@ -1,3 +1,13 @@
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease;
+}
+
 :root {
   --bg: #0f172a;
   --surface: #1e293b;
@@ -22,33 +32,10 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
-  opacity: 0;
-  transition: opacity 0.28s ease;
 }
 
-body.page-ready {
-  opacity: 1;
-}
-
-body.page-leaving {
-  opacity: 0;
-  pointer-events: none;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0;
-  background: var(--accent);
-  z-index: 100;
-  transition: width 0.28s ease;
-}
-
-body.page-leaving::before {
-  width: 100%;
+main.container {
+  animation: forgePageEnter 0.35s ease-out both;
 }
 
 img {
@@ -168,7 +155,6 @@ p strong {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.5rem;
   align-items: start;
-  animation: forgeFadeIn 0.55s ease-out both;
 }
 
 .grid-3 {
@@ -334,7 +320,18 @@ p strong {
   font-size: 0.9rem;
 }
 
-/* Subtle Animations & Scroll Reveal */
+/* Animations & Scroll Reveal */
+@keyframes forgePageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes forgeFadeIn {
   from {
     opacity: 0;
@@ -349,7 +346,7 @@ p strong {
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .reveal.is-visible {
@@ -387,11 +384,14 @@ p strong {
   animation: forgeFadeIn 0.25s ease-out;
 }
 
+/* Respect accessibility preferences */
 @media (prefers-reduced-motion: reduce) {
-  body,
-  body::before,
+  @view-transition {
+    navigation: none;
+  }
+
+  main.container,
   .reveal,
-  .hero,
   .text-swap,
   .grid-3 .card,
   .quiz-card,
