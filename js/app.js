@@ -7,17 +7,18 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuiz();
 });
 
-/* 0A. Page Load & Link Exit Transition */
+/* 0A. Page Load Fade-In & Link Exit Transition */
 function initPageTransitions() {
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const resetExit = () => {
-    document.body.classList.remove("page-exit");
+  const showPage = () => {
+    document.body.classList.remove("page-leaving");
+    document.body.classList.add("page-ready");
   };
 
-  resetExit();
-  window.addEventListener("pageshow", resetExit);
+  requestAnimationFrame(showPage);
+  window.addEventListener("pageshow", showPage);
 
   if (prefersReduced) return;
 
@@ -49,7 +50,8 @@ function initPageTransitions() {
       if (url.origin !== window.location.origin) return;
 
       e.preventDefault();
-      document.body.classList.add("page-exit");
+      document.body.classList.remove("page-ready");
+      document.body.classList.add("page-leaving");
 
       setTimeout(() => {
         window.location.href = url.href;
@@ -60,7 +62,7 @@ function initPageTransitions() {
 
 /* 0B. Scroll-Reveal Animations (all pages) */
 function initScrollReveal() {
-  const targets = Array.from(document.querySelectorAll(".section, .grid-3 .card"));
+  const targets = document.querySelectorAll(".section, .grid-3 .card");
   if (!targets.length) return;
 
   const prefersReduced =
@@ -71,22 +73,7 @@ function initScrollReveal() {
     return;
   }
 
-  const revealIfNear = (el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) {
-      el.classList.add("is-visible");
-      return true;
-    }
-    return false;
-  };
-
-  const remaining = [];
-  targets.forEach((el) => {
-    el.classList.add("reveal");
-    if (!revealIfNear(el)) remaining.push(el);
-  });
-
-  if (!remaining.length) return;
+  targets.forEach((el) => el.classList.add("reveal"));
 
   const observer = new IntersectionObserver(
     (entries, obs) => {
@@ -97,10 +84,10 @@ function initScrollReveal() {
         }
       });
     },
-    { threshold: 0.02, rootMargin: "0px 0px 40px 0px" }
+    { threshold: 0.12 }
   );
 
-  remaining.forEach((el) => observer.observe(el));
+  targets.forEach((el) => observer.observe(el));
 }
 
 /* 1. Before / After Slider (modeling.html) */
@@ -295,3 +282,4 @@ function initQuiz() {
 
   renderQuiz();
 }
+
