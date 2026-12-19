@@ -106,20 +106,28 @@ function initCompareSlider() {
   rangeInput.addEventListener("input", updateSlider);
 }
 
-/* 2. Rigging Hotspots (rigging.html) */
+/* 2. Rigging Hotspots + Camera Focus (rigging.html) */
 function initHotspots() {
+  const viewer = document.getElementById("catViewer");
   const buttons = document.querySelectorAll('[aria-label="Rigging breakdown zones"] .hotspot-btn');
   const output = document.getElementById("hotspotOutput");
+  const resetBtn = document.getElementById("resetCameraBtn");
 
   if (!buttons.length || !output) return;
 
-  const hotspotInfo = {
-    torso:
-      "Torso & Head: Align spine, neck, and head bones cleanly so tilting, turning, and expressive poses deform without pinching.",
-    limbs:
-      "Arms & IK Legs: Use Inverse Kinematics (IK) on the legs and clean weight falloff on shoulder and elbow joints so poses stay natural.",
-    accessories:
-      "Outfit & Props: Parent secondary/cloth or prop bones cleanly to the main armature so motion follows the character without detaching."
+  const rigZones = {
+    torso: {
+      orbit: "0deg 72deg 2.2m",
+      text: "Torso & Head: Align spine, neck, and head bones cleanly so tilting, turning, and expressive poses deform without pinching."
+    },
+    limbs: {
+      orbit: "55deg 82deg 2.4m",
+      text: "Arms & IK Legs: Use Inverse Kinematics (IK) on the legs and clean weight falloff on shoulder and elbow joints so poses stay natural."
+    },
+    accessories: {
+      orbit: "-48deg 75deg 2.5m",
+      text: "Outfit & Props: Parent secondary/cloth or prop bones cleanly to the main armature so motion follows the character without detaching."
+    }
   };
 
   buttons.forEach((btn) => {
@@ -128,21 +136,56 @@ function initHotspots() {
       btn.classList.add("active");
 
       const key = btn.dataset.key;
-      output.textContent = hotspotInfo[key] || "Select a rig zone to view details.";
+      const zone = rigZones[key];
+      output.textContent = zone ? zone.text : "Select a rig zone to view details.";
+
+      if (viewer && zone) {
+        viewer.cameraOrbit = zone.orbit;
+      }
 
       output.classList.remove("text-swap");
       void output.offsetWidth;
       output.classList.add("text-swap");
     });
   });
+
+  if (resetBtn && viewer) {
+    resetBtn.addEventListener("click", () => {
+      viewer.cameraOrbit = "auto auto auto";
+    });
+  }
 }
 
-/* 2B. Interactive 3D Model + NLA Track Switcher (rigging.html) */
+/* 2B. Interactive 3D Model + NLA Track Switcher + Rig Inspector (rigging.html) */
 function initModelViewer() {
   const viewer = document.getElementById("catViewer");
   const nlaContainer = document.getElementById("nlaButtons");
+  const toggleBonesBtn = document.getElementById("toggleBonesBtn");
+  const rigDebugOutput = document.getElementById("rigDebugOutput");
 
   if (!viewer || !nlaContainer) return;
+
+  let bonesVisible = false;
+  let helperGroup = null;
+
+  function findInternalScene(el) {
+    const symbols = Object.getOwnPropertySymbols(el);
+    for (const sym of symbols) {
+      const val = el[sym];
+      if (val && typeof val === "object" && val.isScene) return val;
+    }
+    return el.scene || null;
+  }
+
+  function collectRigNodes(root) {
+    const bones = [];
+    const skinnedMeshes = [];
+    root.traverse((obj) => {
+      if (obj.isBone) bones.push(obj);
+      if (obj.isSkinnedMesh) skinnedMeshes.push(obj);
+    });
+    return { bones, skinnedMeshes };
+  }
 
   viewer.addEventListener("load", () => {
     const animations = viewer.availableAnimations || [];
@@ -151,27 +194,74 @@ function initModelViewer() {
     if (!animations.length) {
       nlaContainer.innerHTML =
         '<span style="font-size: 0.9rem; color: var(--muted);">T-Pose rest state (no NLA tracks exported).</span>';
-      return;
-    }
+    } else {
+      animations.forEach((animName, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hotspot-btn" + (index === 0 ? " active" : "");
+        btn.textContent = animName;
 
-    animations.forEach((animName, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hotspot-btn" + (index === 0 ? " active" : "");
-      btn.textContent = animName;
+        btn.addEventListener("click", () => {
+          nlaContainer.querySelectorAll(".hotspot-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          viewer.animationName = animName;
+          viewer.play();
+        });
 
-      btn.addEventListener("click", () => {
-        nlaContainer.querySelectorAll(".hotspot-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        viewer.animationName = animName;
-        viewer.play();
+        nlaContainer.appendChild(btn);
       });
 
-      nlaContainer.appendChild(btn);
-    });
+      viewer.animationName = animations[0];
+      viewer.play();
+    }
 
-    viewer.animationName = animations[0];
-    viewer.play();
+    if (toggleBonesBtn && rigDebugOutput) {
+      toggleBonesBtn.addEventListener("click", async () => {
+        const scene = findInternalScene(viewer);
+        if (!scene) {
+          rigDebugOutput.textContent =
+            "Scene graph is hidden in this model-viewer build; use the zone buttons to focus on rig areas.";
+          return;
+        }
+
+        const { bones, skinnedMeshes } = collectRigNodes(scene);
+        bonesVisible = !bonesVisible;
+        toggleBonesBtn.classList.toggle("active", bonesVisible);
+
+        if (!bones.length && !skinnedMeshes.length) {
+          rigDebugOutput.textContent =
+            "No Bone or SkinnedMesh nodes found in aki-solongan.glb (may be unrigged or merged).";
+          return;
+        }
+
+        if (!helperGroup && bones.length) {
+          try {
+            const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+            helperGroup = new THREE.Group();
+            bones.forEach((bone) => {
+              const marker = new THREE.Mesh(
+                new THREE.SphereGeometry(0.025, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xf97316, depthTest: false })
+              );
+              bone.add(marker);
+              helperGroup.add(marker);
+            });
+            scene.add(helperGroup);
+          } catch (_) {
+            helperGroup = null;
+          }
+        }
+
+        if (helperGroup) {
+          helperGroup.visible = bonesVisible;
+        }
+
+        const sampleNames = bones.slice(0, 6).map((b) => b.name || "(unnamed)");
+        rigDebugOutput.textContent =
+          `Bones: ${bones.length} | Skinned meshes: ${skinnedMeshes.length}` +
+          (sampleNames.length ? ` | Sample: ${sampleNames.join(", ")}` : "");
+      });
+    }
   });
 }
 
@@ -282,4 +372,3 @@ function initQuiz() {
 
   renderQuiz();
 }
-
